@@ -1,0 +1,45 @@
+{% extends "base.html" %}{% block titulo %}Pedido{% endblock %}
+{% block contenido %}
+<a class="volver" href="{{ url_for('web.admin_pedidos' if admin else 'web.mis_pedidos') }}">← Volver</a>
+<h1>Pedido PED-{{ '%03d' % pedido.numero }} <span class="estado {{ pedido.estado }}">{{ pedido.estado }}</span></h1>
+<div class="dos-col">
+<section>
+  <h2>Compra y entrega</h2>
+  {% for d in pedido.detalles %}<div class="linea"><span>{{ d.cantidad }} × {{ d.descripcionProducto }}</span><span>{{ d.calcularSubtotal()|pesos }}</span></div>{% endfor %}
+  <div class="linea"><span>Envío</span><span>{{ pedido.costoEnvio|pesos }}</span></div>
+  <div class="linea total"><span>Total (pago al recibir)</span><span>{{ pedido.total|pesos }}</span></div>
+  {% set de = pedido.datosEntrega %}
+  <p>{{ de.destinatario }} · {{ de.telefono }}<br>{{ de.calle }} {{ de.numero }}, {{ de.localidad }}, {{ de.provincia }} ({{ de.codigoPostal }})</p>
+  <h2>Historial</h2>
+  <ul class="historial">{% for h in historial %}<li>{{ h.fecha.strftime('%d/%m %H:%M') }} · {{ h.estado_nuevo }} <small>({{ h.origen }}{% if h.motivo %}: {{ h.motivo }}{% endif %})</small></li>{% endfor %}</ul>
+</section>
+<section>
+  <h2>Seguimiento</h2>
+  {% if envio %}<p>Envío <b>{{ envio.id_envio_externo }}</b> · Seguimiento <b>{{ envio.numero_seguimiento }}</b><br>Estado logístico: <span class="estado">{{ envio.estado }}</span></p>
+    <ul class="historial">{% for e in eventos %}<li>{{ e.fecha_recepcion.strftime('%d/%m %H:%M') }} · {{ e.estado_informado or e.tipo }} {% if e.descripcion %}— {{ e.descripcion }}{% endif %}{% if admin %} <small>[{{ e.resultado }}]</small>{% endif %}</li>{% endfor %}</ul>
+  {% elif solicitud %}<p>Solicitud de envío <b>{{ solicitud.estado }}</b>{% if solicitud.ultimo_error %}: {{ solicitud.ultimo_error }}{% endif %}</p>
+  {% else %}<p>Todavía sin envío solicitado.</p>{% endif %}
+
+  {% if admin %}
+  <h2>Acciones</h2>
+  <div class="acciones">
+  {% macro accion(nombre, texto, clase='') %}<form method="post" action="{{ url_for('web.admin_accion', id_=pedido.idPedido, accion=nombre) }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn {{ clase }}">{{ texto }}</button></form>{% endmacro %}
+  {% if pedido.estado == 'CONFIRMADO' %}{{ accion('iniciar', 'Iniciar preparación') }}{% endif %}
+  {% if pedido.estado == 'EN_PREPARACION' %}{{ accion('terminar', 'Marcar PREPARADO') }}{% endif %}
+  {% if pedido.estado == 'PREPARADO' and (not solicitud or solicitud.estado != 'ACEPTADA') %}{{ accion('envio', 'Solicitar envío' if not solicitud else 'Reintentar solicitud') }}{% endif %}
+  </div>
+  {% if pedido.estado in ['CONFIRMADO','EN_PREPARACION','PREPARADO'] and (not solicitud or solicitud.estado == 'RECHAZADA') %}
+  <form method="post" action="{{ url_for('web.admin_accion', id_=pedido.idPedido, accion='cancelar') }}" class="fila">
+    <input type="hidden" name="csrf" value="{{ csrf }}"><input name="motivo" placeholder="Motivo de cancelación" required class="crece">
+    <button class="btn peligro">Cancelar pedido</button></form>{% endif %}
+
+  {% if envio and envio.estado != 'ENTREGADO' %}
+  <div class="simulador" data-envio="{{ envio.id_envio_externo }}" data-token="{{ token }}">
+    <h3>Simulador logístico</h3><p class="nota">Envía eventos al receptor <code>/api/logistica/eventos</code> como lo haría la empresa logística.</p>
+    {% for est in ['DESPACHADO','EN_CAMINO','ENTREGADO'] %}<button class="btn chico claro" data-estado="{{ est }}">{{ est }}</button>{% endfor %}
+    <button class="btn chico claro" data-incidencia>INCIDENCIA</button>
+  </div>{% endif %}
+  {% endif %}
+</section>
+</div>
+{% endblock %}

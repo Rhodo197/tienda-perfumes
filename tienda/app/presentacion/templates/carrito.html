@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% block titulo %}Carrito{% endblock %}
+{% block contenido %}
+<h1>Tu carrito</h1>
+{% if items %}
+<table class="tabla">
+<tr><th></th><th>Producto</th><th>Precio</th><th>Cantidad</th><th>Subtotal</th></tr>
+{% for i in items %}
+<tr>
+  <td><img class="mini" src="{{ i.imagen_url }}" alt=""></td>
+  <td>{{ i.marca }} {{ i.nombre }} {{ i.concentracion }} · {{ i.volumen_ml }} ml
+      {% if not i.activo %}<br><span class="err-txt">Ya no está disponible</span>{% elif i.stock < i.cantidad %}<br><span class="err-txt">Solo quedan {{ i.stock }}</span>{% endif %}</td>
+  <td>{{ i.precio|pesos }}</td>
+  <td><form method="post" action="{{ url_for('web.carrito_fijar', id_=i.id_producto) }}" class="fila">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <input type="number" name="cantidad" value="{{ i.cantidad }}" min="0" class="cant" onchange="this.form.submit()">
+      <button class="link" name="cantidad" value="0">Quitar</button></form></td>
+  <td>{{ (i.precio * i.cantidad)|pesos }}</td>
+</tr>{% endfor %}
+</table>
+<div class="resumen"><div>Subtotal <b>{{ sub|pesos }}</b></div>
+  <a class="btn" href="{{ url_for('web.compra') }}">Finalizar compra</a></div>
+{% else %}<p>Tu carrito está vacío. <a href="{{ url_for('web.catalogo') }}">Ver catálogo</a></p>{% endif %}
+{% endblock %}

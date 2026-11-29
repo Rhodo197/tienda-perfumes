@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block titulo %}Mis pedidos{% endblock %}
+{% block contenido %}
+<h1>Mis pedidos</h1>
+{% if pedidos %}<table class="tabla"><tr><th>Pedido</th><th>Fecha</th><th>Total</th><th>Estado</th><th></th></tr>
+{% for p in pedidos %}<tr><td><b>PED-{{ '%03d' % p.numero }}</b></td><td>{{ p.fecha.strftime('%d/%m/%Y') }}</td><td>{{ p.total|pesos }}</td>
+<td><span class="estado {{ p.estado }}">{{ p.estado }}</span></td><td><a class="btn chico claro" href="{{ url_for('web.mi_pedido', id_=p.id_pedido) }}">Ver detalle</a></td></tr>{% endfor %}
+</table>{% else %}<p>Todavía no hiciste pedidos.</p>{% endif %}
+{% endblock %}

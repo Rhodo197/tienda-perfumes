@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block titulo %}Perfumería{% endblock %} · Tienda web de perfumes</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/estilos.css') }}">
+</head>
+<body>
+<header class="barra">
+  <a class="logo" href="{{ url_for('web.catalogo') }}">PERFUMERÍA</a>
+  <nav>
+    {% if rol == 'ADMINISTRADOR' %}
+      <a href="{{ url_for('web.admin_productos') }}">Productos</a>
+      <a href="{{ url_for('web.admin_pedidos') }}">Pedidos</a>
+    {% else %}
+      <a href="{{ url_for('web.catalogo') }}">Catálogo</a>
+      {% if rol == 'CLIENTE' %}
+        <a href="{{ url_for('web.carrito') }}">Carrito{% if n_carrito %} <span class="burbuja">{{ n_carrito }}</span>{% endif %}</a>
+        <a href="{{ url_for('web.mis_pedidos') }}">Mis pedidos</a>
+      {% endif %}
+    {% endif %}
+  </nav>
+  <div class="sesion">
+    {% if usuario %}<span>{{ usuario }}</span>
+      <form method="post" action="{{ url_for('web.salir') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="link">Salir</button></form>
+    {% else %}<a href="{{ url_for('web.login') }}">Ingresar</a> <a class="btn chico" href="{{ url_for('web.registro') }}">Crear cuenta</a>{% endif %}
+  </div>
+</header>
+<main>
+  {% for cat, msg in get_flashed_messages(with_categories=true) %}<div class="aviso {{ cat }}">{{ msg }}</div>{% endfor %}
+  {% block contenido %}{% endblock %}
+</main>
+<footer>Pago al recibir · Envío a domicilio · Proyecto académico de Ingeniería de Software II (UB)</footer>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block titulo %}Pedidos{% endblock %}
+{% block contenido %}
+<h1>Pedidos de la tienda</h1>
+<div class="chips">{% for e in [None,'CONFIRMADO','EN_PREPARACION','PREPARADO','ENVIADO','ENTREGADO','CANCELADO'] %}
+<a class="chip {{ 'activo' if e == estado }}" href="{{ url_for('web.admin_pedidos', estado=e) }}">{{ e or 'Todos' }}</a>{% endfor %}</div>
+<table class="tabla"><tr><th>Pedido</th><th>Cliente</th><th>Fecha</th><th>Total</th><th>Estado</th><th></th></tr>
+{% for p in pedidos %}<tr><td><b>PED-{{ '%03d' % p.numero }}</b></td><td>{{ p.cliente }}</td><td>{{ p.fecha.strftime('%d/%m/%Y') }}</td>
+<td>{{ p.total|pesos }}</td><td><span class="estado {{ p.estado }}">{{ p.estado }}</span></td>
+<td><a class="btn chico claro" href="{{ url_for('web.admin_pedido', id_=p.id_pedido) }}">Ver pedido</a></td></tr>
+{% else %}<tr><td colspan="6">No hay pedidos.</td></tr>{% endfor %}</table>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% block titulo %}{{ p.nombre }}{% endblock %}
+{% block contenido %}
+<a class="volver" href="{{ url_for('web.catalogo') }}">← Volver al catálogo</a>
+<div class="detalle">
+  <img src="{{ p.imagenUrl }}" alt="{{ p.marca }} {{ p.nombre }}">
+  <div>
+    <div class="marca">{{ p.marca }}</div>
+    <h1>{{ p.nombre }} {{ p.concentracion }}</h1>
+    <div class="ml">{{ p.volumenMl }} ml</div>
+    <div class="precio grande">{{ p.precio|pesos }}</div>
+    <p class="desc">{{ p.descripcion }}</p>
+    {% if p.stock > 0 %}<p class="ok-txt">Disponible · {{ p.stock }} unidades</p>{% else %}<p class="err-txt">Sin stock</p>{% endif %}
+    {% if rol == 'CLIENTE' and p.stock > 0 %}
+      <form method="post" action="{{ url_for('web.carrito_agregar', id_=p.idProducto) }}" class="fila">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <input type="number" name="cantidad" value="1" min="1" max="{{ p.stock }}" class="cant">
+        <button class="btn">Agregar al carrito</button>
+      </form>
+    {% elif not rol %}<a class="btn" href="{{ url_for('web.login', next=request.path) }}">Iniciá sesión para comprar</a>{% endif %}
+  </div>
+</div>
+{% endblock %}

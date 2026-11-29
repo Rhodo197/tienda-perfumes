@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% block titulo %}Catálogo{% endblock %}
+{% block contenido %}
+<section class="hero"><h1>Encontrá tu próximo perfume</h1><p>Fragancias originales con envío a domicilio y pago al recibir.</p></section>
+<form class="filtros" method="get">
+  <input name="q" value="{{ q }}" placeholder="Buscar por marca o nombre">
+  <select name="marca" onchange="this.form.submit()"><option value="">Todas las marcas</option>
+    {% for m in marcas %}<option {% if m==marca %}selected{% endif %}>{{ m }}</option>{% endfor %}</select>
+  <button class="btn">Buscar</button>
+</form>
+<div class="grilla">
+{% for p in productos %}
+  <article class="tarjeta">
+    <a href="{{ url_for('web.producto', id_=p.idProducto) }}"><img src="{{ p.imagenUrl }}" alt="{{ p.marca }} {{ p.nombre }}" loading="lazy"></a>
+    <div class="marca">{{ p.marca }}</div>
+    <a class="nombre" href="{{ url_for('web.producto', id_=p.idProducto) }}">{{ p.nombre }} {{ p.concentracion }}</a>
+    <div class="ml">{{ p.volumenMl }} ml</div>
+    <div class="precio">{{ p.precio|pesos }}</div>
+    {% if p.stock == 0 %}<span class="etiqueta gris">Sin stock</span>{% elif p.stock <= 3 %}<span class="etiqueta">Últimas {{ p.stock }}</span>{% endif %}
+  </article>
+{% else %}<p>No encontramos productos con esa búsqueda.</p>{% endfor %}
+</div>
+{% endblock %}

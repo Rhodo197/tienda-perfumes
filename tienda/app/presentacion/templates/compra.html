@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% block titulo %}Entrega y resumen{% endblock %}
+{% block contenido %}
+<h1>Entrega y resumen de compra</h1>
+<form method="post" class="dos-col" id="form-compra">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <input type="hidden" name="referencia" value="{{ ref }}">
+  {% for i in items %}<input type="hidden" name="precio_{{ i.id_producto }}" value="{{ i.precio }}">{% endfor %}
+  <fieldset><legend>Datos de entrega</legend>
+    <label>Destinatario<input name="destinatario" required value="{{ f.destinatario or usuario }}"></label>
+    <label>Teléfono<input name="telefono" required value="{{ f.telefono }}"></label>
+    <div class="fila"><label class="crece">Calle<input name="calle" required value="{{ f.calle }}"></label>
+      <label>Número<input name="numero" required value="{{ f.numero }}" class="corto"></label></div>
+    <div class="fila"><label class="crece">Localidad<input name="localidad" required value="{{ f.localidad }}"></label>
+      <label>Código postal<input name="codigo_postal" required value="{{ f.codigo_postal }}" class="corto"></label></div>
+    <label>Provincia<select name="provincia" required>
+      {% for pr in ['CABA','Buenos Aires','Córdoba','Santa Fe','Mendoza','Tucumán','Salta','Neuquén'] %}<option {% if f.provincia==pr %}selected{% endif %}>{{ pr }}</option>{% endfor %}
+    </select></label>
+  </fieldset>
+  <aside class="caja-resumen"><h2>Resumen</h2>
+    {% for i in items %}<div class="linea"><span>{{ i.cantidad }} × {{ i.marca }} {{ i.nombre }}</span><span>{{ (i.precio*i.cantidad)|pesos }}</span></div>{% endfor %}
+    <div class="linea"><span>Envío</span><span>{{ envio|pesos }}</span></div>
+    <div class="linea total"><span>Total</span><span>{{ (sub + envio)|pesos }}</span></div>
+    <p class="nota">Pago al recibir (efectivo o tarjeta al repartidor).</p>
+    <button class="btn ancho" data-una-vez>Confirmar compra</button>
+  </aside>
+</form>
+{% endblock %}

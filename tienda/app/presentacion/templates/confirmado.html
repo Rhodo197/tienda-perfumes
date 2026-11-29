@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block titulo %}Pedido confirmado{% endblock %}
+{% block contenido %}
+<div class="caja centro"><div class="tilde">✓</div><h1>¡Tu pedido fue confirmado!</h1>
+  <p>Pedido <b>PED-{{ '%03d' % pedido.numero }}</b> · Estado <span class="estado {{ pedido.estado }}">{{ pedido.estado }}</span></p>
+  <p>Total a pagar al recibir: <b>{{ pedido.total|pesos }}</b></p>
+  <a class="btn" href="{{ url_for('web.mi_pedido', id_=pedido.idPedido) }}">Ver pedido</a>
+  <a class="btn claro" href="{{ url_for('web.catalogo') }}">Seguir comprando</a></div>
+{% endblock %}

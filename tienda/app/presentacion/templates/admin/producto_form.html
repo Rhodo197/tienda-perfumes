@@ -1,0 +1,30 @@
+{% extends "base.html" %}{% block titulo %}Producto{% endblock %}
+{% block contenido %}
+<a class="volver" href="{{ url_for('web.admin_productos') }}">← Volver a productos</a>
+<div class="dos-col">
+<form method="post" class="caja izq"><h1>{{ 'Editar producto' if p else 'Nuevo producto' }}</h1>
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  {% set v = request.form if request.method == 'POST' else {} %}
+  <label>Marca<input name="marca" required value="{{ v.marca or (p.marca if p) or '' }}"></label>
+  <label>Nombre<input name="nombre" required value="{{ v.nombre or (p.nombre if p) or '' }}"></label>
+  <div class="fila"><label class="crece">Concentración<input name="concentracion" required value="{{ v.concentracion or (p.concentracion if p) or 'EDP' }}"></label>
+  <label>Volumen (ml)<input type="number" name="volumen_ml" min="1" required value="{{ v.volumen_ml or (p.volumenMl if p) or 100 }}" class="corto"></label></div>
+  <label>Precio ($)<input type="number" step="0.01" min="1" name="precio" required value="{{ v.precio or (p.precio if p) or '' }}"></label>
+  <label>URL de imagen<input name="imagen_url" value="{{ v.imagen_url or (p.imagenUrl if p) or '' }}"></label>
+  <label>Descripción y notas<textarea name="descripcion" rows="5">{{ v.descripcion or (p.descripcion if p) or '' }}</textarea></label>
+  <button class="btn ancho">Guardar</button>
+</form>
+{% if p %}<section>
+  <img class="prev" src="{{ p.imagenUrl }}" alt="">
+  <h2>Stock actual: {{ p.stock }}</h2>
+  <form method="post" action="{{ url_for('web.admin_stock', id_=p.idProducto) }}" class="caja izq">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label>Variación (+ ingreso / − egreso)<input type="number" name="variacion" required></label>
+    <label>Motivo<input name="motivo" required placeholder="Ej.: ingreso de mercadería"></label>
+    <button class="btn">Aplicar ajuste</button></form>
+  {% if p.activo %}<form method="post" action="{{ url_for('web.admin_desactivar', id_=p.idProducto) }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn peligro">Dar de baja</button></form>{% else %}<p class="err-txt">Producto inactivo</p>{% endif %}
+  <h3>Últimos movimientos</h3>
+  <ul class="historial">{% for m in movs %}<li>{{ m.fecha.strftime('%d/%m %H:%M') }} · {{ m.tipo }} {{ '%+d' % m.variacion }} {% if m.motivo %}— {{ m.motivo }}{% endif %}</li>{% else %}<li>Sin movimientos</li>{% endfor %}</ul>
+</section>{% endif %}
+</div>
+{% endblock %}

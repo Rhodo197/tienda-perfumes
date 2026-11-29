@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block titulo %}Productos{% endblock %}
+{% block contenido %}
+<div class="fila entre"><h1>Gestión de productos</h1><a class="btn" href="{{ url_for('web.admin_producto') }}">+ Nuevo producto</a></div>
+<form class="filtros" method="get"><input name="q" value="{{ request.args.q }}" placeholder="Buscar"><button class="btn">Buscar</button></form>
+<table class="tabla"><tr><th></th><th>Producto</th><th>Precio</th><th>Stock</th><th>Estado</th><th></th></tr>
+{% for p in productos %}<tr class="{{ '' if p.activo else 'inactivo' }}"><td><img class="mini" src="{{ p.imagenUrl }}" alt=""></td>
+<td>{{ p.marca }} {{ p.nombre }} {{ p.concentracion }} · {{ p.volumenMl }} ml</td><td>{{ p.precio|pesos }}</td>
+<td>{{ p.stock }}</td><td>{{ 'Activo' if p.activo else 'Inactivo' }}</td>
+<td><a class="btn chico claro" href="{{ url_for('web.admin_producto', id_=p.idProducto) }}">Editar / stock</a></td></tr>{% endfor %}
+</table>
+{% endblock %}
