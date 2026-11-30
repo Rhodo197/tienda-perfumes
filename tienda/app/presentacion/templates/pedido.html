@@ -16,7 +16,7 @@
 <section>
   <h2>Seguimiento</h2>
   {% if envio %}<p>Envío <b>{{ envio.id_envio_externo }}</b> · Seguimiento <b>{{ envio.numero_seguimiento }}</b><br>Estado logístico: <span class="estado">{{ envio.estado }}</span></p>
-    <ul class="historial">{% for e in eventos %}<li>{{ e.fecha_recepcion.strftime('%d/%m %H:%M') }} · {{ e.estado_informado or e.tipo }} {% if e.descripcion %}— {{ e.descripcion }}{% endif %}{% if admin %} <small>[{{ e.resultado }}]</small>{% endif %}</li>{% endfor %}</ul>
+    <ul class="historial">{% for e in eventos if admin or e.resultado == 'APLICADO' %}<li{% if e.resultado != 'APLICADO' %} class="rechazado"{% endif %}>{{ e.fecha_recepcion.strftime('%d/%m %H:%M') }} · {{ e.estado_informado or e.tipo }} {% if e.descripcion %}— {{ e.descripcion }}{% endif %}{% if admin %} <small>[{{ 'aplicado' if e.resultado == 'APLICADO' else 'no aplicado: salto de estado, requiere revisión' }}]</small>{% endif %}</li>{% endfor %}</ul>
   {% elif solicitud %}<p>Solicitud de envío <b>{{ solicitud.estado }}</b>{% if solicitud.ultimo_error %}: {{ solicitud.ultimo_error }}{% endif %}</p>
   {% else %}<p>Todavía sin envío solicitado.</p>{% endif %}
 
