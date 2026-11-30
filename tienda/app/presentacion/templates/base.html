@@ -30,7 +30,7 @@
   {% for cat, msg in get_flashed_messages(with_categories=true) %}<div class="aviso {{ cat }}">{{ msg }}</div>{% endfor %}
   {% block contenido %}{% endblock %}
 </main>
-<footer>Pago al recibir · Envío a domicilio · Proyecto académico de Ingeniería de Software II (UB)</footer>
+<footer>Pago al recibir · Envío a domicilio</footer>
 <script src="{{ url_for('static', filename='js/app.js') }}"></script>
 </body>
 </html>
